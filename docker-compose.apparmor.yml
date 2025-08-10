@@ -1,0 +1,21 @@
+services:
+  apparmor-loader:
+    build:
+      context: ./apparmor
+      dockerfile: loader.Dockerfile
+    privileged: true
+    pid: host
+    network_mode: none
+    volumes:
+      - ./apparmor/pe-lab-deny-flag.profile:/profile:ro
+      - /sys/kernel/security:/sys/kernel/security:rw
+      - /etc/apparmor.d:/etc/apparmor.d:rw
+    command: ["/loader.sh"]
+    restart: "no"
+
+  pe-lab:
+    depends_on:
+      apparmor-loader:
+        condition: service_completed_successfully
+    security_opt:
+      - apparmor:pe-lab-deny-flag

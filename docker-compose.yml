@@ -1,0 +1,30 @@
+services:
+  pe-lab:
+    build:
+      context: .
+      dockerfile: pe-lab.Dockerfile
+    container_name: pe-lab
+    hostname: pe-lab
+    tty: true
+    stdin_open: true
+
+    user: "1000:1000"
+    working_dir: /home/ctf
+    command: ["/bin/bash","-l"]
+    environment:
+      - DEBIAN_FRONTEND=noninteractive
+
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run
+      - /var/tmp
+      - /var/lib/sudo
+
+    privileged: true
+    security_opt:
+      - seccomp=unconfined
+      - apparmor=unconfined
+    volumes:
+      - ./:/test:ro
+      - ./pe-helper-ctf.sh:/usr/local/bin/pe-helper-ctf.sh:ro
